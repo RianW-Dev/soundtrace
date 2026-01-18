@@ -10,8 +10,8 @@ class ListeningLog(db.Model):
     song_name = db.Column(db.String(200), nullable=False)
     artist = db.Column(db.String(200), nullable=False)
     genre = db.Column(db.String(100), nullable=False)
-    mood = db.Column(db.String(50), nullable=False)  # Emoji or Tag
-    reason = db.Column(db.Text, nullable=True)       # "Why am I listening to this?"
+    mood = db.Column(db.String(50), nullable=False)
+    reason = db.Column(db.Text, nullable=True)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):

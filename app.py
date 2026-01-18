@@ -10,27 +10,27 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 
-# Create database tables
+
 with app.app_context():
     db.create_all()
 
 @app.route('/')
 def index():
-    # Fetch recent logs (limit 10 for initial view)
+
     recent_logs = ListeningLog.query.order_by(ListeningLog.timestamp.desc()).limit(10).all()
     
-    # Dashboard stats
-    # 1. Genre distribution
+    
+    
     genre_stats = db.session.query(
         ListeningLog.genre, func.count(ListeningLog.id)
     ).group_by(ListeningLog.genre).all()
     
-    # 2. Top 3 artists
+    
     top_artists = db.session.query(
         ListeningLog.artist, func.count(ListeningLog.id)
     ).group_by(ListeningLog.artist).order_by(func.count(ListeningLog.id).desc()).limit(3).all()
     
-    # 3. Verdict (Last 7 days)
+    
     seven_days_ago = datetime.utcnow() - timedelta(days=7)
     verdict_data = db.session.query(
         ListeningLog.song_name, ListeningLog.artist, ListeningLog.genre, func.count(ListeningLog.id)
@@ -63,7 +63,7 @@ def register():
 
 @app.route('/api/stats')
 def get_stats():
-    # Endpoint for Chart.js updates if needed asynchronously
+
     genre_stats = db.session.query(
         ListeningLog.genre, func.count(ListeningLog.id)
     ).group_by(ListeningLog.genre).all()

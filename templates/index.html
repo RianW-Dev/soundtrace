@@ -38,7 +38,7 @@
             border-left: 4px solid #10b981;
         }
 
-        /* Default */
+
         .genre-default {
             border-left: 4px solid #6b7280;
         }
@@ -47,7 +47,7 @@
 
 <body class="bg-[#0f1115] text-gray-100 min-h-screen">
     <div class="max-w-6xl mx-auto px-4 py-8">
-        <!-- Header -->
+
         <header class="flex justify-between items-center mb-12">
             <div>
                 <h1
@@ -61,9 +61,9 @@
             </button>
         </header>
 
-        <!-- Dashboard Grid -->
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <!-- Verdict Card -->
+
             <div class="glass p-6 rounded-2xl border border-white/5">
                 <h3 class="text-gray-400 text-xs uppercase tracking-wider mb-4">Veredito Atual (7 dias)</h3>
                 {% if verdict %}
@@ -80,7 +80,7 @@
                 {% endif %}
             </div>
 
-            <!-- Top Artists -->
+
             <div class="glass p-6 rounded-2xl border border-white/5">
                 <h3 class="text-gray-400 text-xs uppercase tracking-wider mb-4">Top 3 Artistas</h3>
                 <div class="space-y-3">
@@ -93,7 +93,7 @@
                 </div>
             </div>
 
-            <!-- Genre Chart -->
+
             <div class="glass p-6 rounded-2xl border border-white/5">
                 <h3 class="text-gray-400 text-xs uppercase tracking-wider mb-2">Gêneros</h3>
                 <div class="h-40 relative">
@@ -102,7 +102,7 @@
             </div>
         </div>
 
-        <!-- History Section -->
+
         <div>
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-xl font-semibold">Histórico Recente</h2>
@@ -139,7 +139,7 @@
         </div>
     </div>
 
-    <!-- Registration Modal -->
+
     <div id="registerModal"
         class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="bg-[#1a1c22] w-full max-w-md p-8 rounded-3xl border border-white/10 animate-scaleIn">
@@ -202,7 +202,7 @@
             modal.classList.toggle('hidden');
         }
 
-        // Form Submission
+
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const formData = new FormData(e.target);
@@ -217,7 +217,6 @@
             }
         });
 
-        // Initialize Chart
         const ctx = document.getElementById('genreChart').getContext('2d');
         const genreData = {
             labels: [{% for stat in genre_stats %}'{{ stat[0] }}', {% endfor %}],
