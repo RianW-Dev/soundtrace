@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundTrace - Personal Music Diary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+        }
+
+        .genre-Rock {
+            border-left: 4px solid #ef4444;
+        }
+
+        .genre-Pop {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .genre-Jazz {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .genre-Electronic {
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .genre-Hip-Hop {
+            border-left: 4px solid #10b981;
+        }
+
+        /* Default */
+        .genre-default {
+            border-left: 4px solid #6b7280;
+        }
+    </style>
+</head>
+
+<body class="bg-[#0f1115] text-gray-100 min-h-screen">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-12">
+            <div>
+                <h1
+                    class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">
+                    SoundTrace</h1>
+                <p class="text-gray-400 text-sm mt-1">Sua autoanálise musical diária</p>
+            </div>
+            <button onclick="toggleModal('registerModal')"
+                class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full transition-all flex items-center gap-2">
+                <span>➕</span> Novo Registro
+            </button>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <!-- Verdict Card -->
+            <div class="glass p-6 rounded-2xl border border-white/5">
+                <h3 class="text-gray-400 text-xs uppercase tracking-wider mb-4">Veredito Atual (7 dias)</h3>
+                {% if verdict %}
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center text-2xl">🎵
+                    </div>
+                    <div>
+                        <p class="font-semibold text-lg">{{ verdict[0] }}</p>
+                        <p class="text-gray-400 text-sm">{{ verdict[1] }} · {{ verdict[2] }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-gray-500 italic">Nenhum registro nos últimos 7 dias.</p>
+                {% endif %}
+            </div>
+
+            <!-- Top Artists -->
+            <div class="glass p-6 rounded-2xl border border-white/5">
+                <h3 class="text-gray-400 text-xs uppercase tracking-wider mb-4">Top 3 Artistas</h3>
+                <div class="space-y-3">
+                    {% for artist, count in top_artists %}
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">{{ loop.index }}. {{ artist }}</span>
+                        <span class="text-xs bg-white/10 px-2 py-0.5 rounded text-gray-400">{{ count }} logs</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Genre Chart -->
+            <div class="glass p-6 rounded-2xl border border-white/5">
+                <h3 class="text-gray-400 text-xs uppercase tracking-wider mb-2">Gêneros</h3>
+                <div class="h-40 relative">
+                    <canvas id="genreChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div>
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold">Histórico Recente</h2>
+                <div class="flex gap-2 text-xs">
+                    <button
+                        class="bg-white/5 hover:bg-white/10 px-3 py-1 rounded-full border border-white/10 transition">Tudo</button>
+                    <button
+                        class="bg-white/5 hover:bg-white/10 px-3 py-1 rounded-full border border-white/10 transition">😊
+                        Feliz</button>
+                    <button
+                        class="bg-white/5 hover:bg-white/10 px-3 py-1 rounded-full border border-white/10 transition">⚡
+                        Produtivo</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for log in logs %}
+                <div
+                    class="glass p-5 rounded-xl border border-white/5 genre-{{ log.genre if log.genre in ['Rock', 'Pop', 'Jazz', 'Electronic', 'Hip-Hop'] else 'default' }} hover:transform hover:-translate-y-1 transition-all">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-[10px] text-purple-400 uppercase tracking-widest font-semibold">{{ log.genre
+                            }}</span>
+                        <span class="text-xl">{{ log.mood }}</span>
+                    </div>
+                    <h4 class="font-bold text-lg leading-tight mb-1">{{ log.song_name }}</h4>
+                    <p class="text-gray-400 text-sm mb-4">{{ log.artist }}</p>
+                    <div class="text-xs text-gray-500 italic border-t border-white/5 pt-3">
+                        "{{ log.reason if log.reason else 'Sem comentários.' }}"
+                    </div>
+                    <p class="text-[10px] text-gray-600 mt-2">{{ log.timestamp.strftime('%d %b, %H:%M') }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registerModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-[#1a1c22] w-full max-w-md p-8 rounded-3xl border border-white/10 animate-scaleIn">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Novo Log</h2>
+                <button onclick="toggleModal('registerModal')" class="text-gray-400 hover:text-white">✕</button>
+            </div>
+            <form id="registerForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs uppercase text-gray-500 mb-1">Música</label>
+                    <input type="text" name="song_name" required
+                        class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 focus:border-purple-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase text-gray-500 mb-1">Artista</label>
+                    <input type="text" name="artist" required
+                        class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 focus:border-purple-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase text-gray-500 mb-1">Gênero</label>
+                        <select name="genre"
+                            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 focus:border-purple-500 outline-none">
+                            <option value="Pop">Pop</option>
+                            <option value="Rock">Rock</option>
+                            <option value="Electronic">Electronic</option>
+                            <option value="Jazz">Jazz</option>
+                            <option value="Hip-Hop">Hip-Hop</option>
+                            <option value="Other">Outro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase text-gray-500 mb-1">Sentimento</label>
+                        <select name="mood"
+                            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 focus:border-purple-500 outline-none">
+                            <option value="😊">😊 Feliz</option>
+                            <option value="😢">😢 Triste</option>
+                            <option value="⚡">⚡ Produtivo</option>
+                            <option value="🧘">🧘 Relaxado</option>
+                            <option value="🔥">🔥 Animado</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase text-gray-500 mb-1">Por que está ouvindo?</label>
+                    <textarea name="reason" rows="3"
+                        class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 focus:border-purple-500 outline-none placeholder:text-gray-600"
+                        placeholder="Ex: Preciso focar no código..."></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full bg-purple-600 hover:bg-purple-700 py-3 rounded-xl font-bold transition-all mt-4">Salvar
+                    no Diário</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('hidden');
+        }
+
+        // Form Submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const response = await fetch('/register', {
+                method: 'POST',
+                body: formData
+            });
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Erro ao salvar registro.');
+            }
+        });
+
+        // Initialize Chart
+        const ctx = document.getElementById('genreChart').getContext('2d');
+        const genreData = {
+            labels: [{% for stat in genre_stats %}'{{ stat[0] }}', {% endfor %}],
+        datasets: [{
+            data: [{% for stat in genre_stats %}{{ stat[1] }}, {% endfor %}],
+            backgroundColor: ['#ef4444', '#3b82f6', '#f59e0b', '#8b5cf6', '#10b981', '#6b7280'],
+                borderWidth: 0
+            }]
+        };
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: genreData,
+            options: {
+                plugins: { legend: { display: false } },
+                cutout: '70%',
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    </script>
+</body>
+
+</html>
